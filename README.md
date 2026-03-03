@@ -4,19 +4,31 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
+
+## 🎮 Live Demo
+
+**Try it → [sl.omellody.com](https://sl.omellody.com)**
+
+---
 
 ## What It Does
 
 SmartLinks isn't just a URL shortener. It automatically detects e-commerce URLs and injects affiliate tracking parameters — turning every shared link into a potential revenue source.
 
-**Shorten any URL → Auto-detect e-commerce links → Inject affiliate params → Track every click**
+```
+Input:  https://www.amazon.com/dp/B09V3KXJPB
+Output: https://sl.omellody.com/a3Kx9p  (with your affiliate tag injected)
+```
+
+Every click is tracked: geo, device, browser, referrer — all in real-time.
 
 ## Features
 
-- 🔗 **Smart Shortening** — Base62 encoded short codes (6 chars = 56B combinations)
-- 💰 **Affiliate Auto-Injection** — Detects Amazon, AliExpress, Shopify links and adds tracking
+- 🔗 **Smart Shortening** — Base62 encoded, 6-char codes (56B+ combinations)
+- 💰 **Auto Affiliate Injection** — Detects Amazon/AliExpress/Shopify and adds tracking
 - 📊 **Real-time Analytics** — Geo, device, OS, browser, referrer tracking
-- ⚡ **Redis-cached Redirects** — Sub-millisecond 302 redirects for hot links
+- ⚡ **Redis-cached Redirects** — Sub-millisecond 302 redirects
 - 🔑 **API Key Auth** — Rate-limited per plan (Free/Pro/Enterprise)
 - 📦 **Bulk Creation** — CSV import or batch API
 - 🎨 **Dashboard** — Chart.js powered analytics UI
@@ -26,10 +38,7 @@ SmartLinks isn't just a URL shortener. It automatically detects e-commerce URLs 
 ```bash
 git clone https://github.com/platoba/smart-links.git
 cd smart-links
-
 cp .env.example .env
-# Edit .env
-
 docker compose up -d
 ```
 
@@ -37,54 +46,48 @@ docker compose up -d
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/shorten` | Create short link |
-| GET | `/:code` | Redirect (302) + track click |
-| GET | `/api/links` | List your links (paginated) |
-| GET | `/api/links/:id/stats` | Link analytics |
-| POST | `/api/bulk` | Batch create links |
-| DELETE | `/api/links/:id` | Delete link |
+| `POST` | `/api/shorten` | Create short link |
+| `GET` | `/:code` | Redirect (302) + track click |
+| `GET` | `/api/links` | List your links (paginated) |
+| `GET` | `/api/links/:id/stats` | Link analytics |
+| `POST` | `/api/bulk` | Batch create links |
+| `DELETE` | `/api/links/:id` | Delete link |
 
 ### Create a Short Link
 
 ```bash
-curl -X POST http://localhost:3400/api/shorten \
-  -H "X-API-Key: your_key" \
+curl -X POST https://sl.omellody.com/api/shorten \
   -H "Content-Type: application/json" \
-  -d '{"url": "https://amazon.com/dp/B09V3KXJPB", "slug": "my-deal"}'
+  -d '{"url": "https://www.amazon.com/dp/B09V3KXJPB"}'
+
+# Response:
+# {"short_url": "https://sl.omellody.com/a3Kx9p", "code": "a3Kx9p"}
 ```
 
-Response:
-```json
-{
-  "code": "my-deal",
-  "shortUrl": "http://localhost:3400/my-deal",
-  "originalUrl": "https://amazon.com/dp/B09V3KXJPB",
-  "affiliateInjected": true
-}
-```
+## Use Cases
 
-## How Affiliate Injection Works
-
-```
-User submits: amazon.com/dp/B09V3KXJPB
-                    ↓
-SmartLinks detects: Amazon product URL
-                    ↓
-Auto-injects: ?tag=your-affiliate-tag-20
-                    ↓
-Redirects to: amazon.com/dp/B09V3KXJPB?tag=your-affiliate-tag-20
-```
-
-Supports: Amazon, AliExpress, PartnerMatic, LinkHaiTao. Easy to extend.
+- **Affiliate Marketers** — Auto-monetize every link you share
+- **Social Media Managers** — Track clicks across platforms
+- **Newsletter Authors** — Measure engagement per link
+- **E-commerce Teams** — A/B test different product URLs
 
 ## Tech Stack
 
-- **API**: Fastify + TypeScript
-- **Cache**: Redis (redirect targets)
-- **Database**: PostgreSQL (links, clicks, users)
-- **Analytics**: GeoIP + User-Agent parsing
-- **Frontend**: Tailwind CSS + Chart.js
+| Component | Technology |
+|-----------|-----------|
+| Runtime | Node.js 20 + TypeScript |
+| API | Fastify |
+| Database | PostgreSQL 16 |
+| Cache | Redis 7 |
+| Analytics | Chart.js |
+| Deploy | Docker Compose |
 
 ## License
 
 MIT © 2026
+
+---
+
+**⭐ Star this repo if you find it useful!**
+
+Made with ❤️ by [platoba](https://github.com/platoba)
